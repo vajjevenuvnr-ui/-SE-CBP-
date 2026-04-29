@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartSDLC - SDLC Model Advisor & UML Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        nav {
+            background: #f8f9fa;
+            padding: 0;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: center;
+            gap: 0;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        nav button.active {
+            background: #667eea;
+            color: white;
+            border-bottom-color: #667eea;
+        }
+
+        nav button:hover {
+            background: #f0f0f0;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1em;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button.btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button.btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button.btn:active {
+            transform: translateY(0);
+        }
+
+        button.btn-secondary {
+            background: #6c757d;
+            margin-left: 10px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .recommendation-box {
+            background: #f0f7ff;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .recommendation-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .recommendation-box p {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .diagram-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 1px solid #ddd;
+        }
+
+        .diagram-container svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .projects-list {
+            list-style: none;
+        }
+
+        .project-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .project-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .project-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .project-model {
+            background: #667eea;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        .diagram-type-select {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .diagram-type-btn {
+            padding: 15px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .diagram-type-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .diagram-type-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding-top: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            nav {
+                flex-wrap: wrap;
+            }
+
+            nav button {
+                flex: 1;
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 SmartSDLC</h1>
+            <p>Intelligent SDLC Model Advisor & UML Diagram Generator</p>
+        </header>
+
+        <nav>
+            <button class="nav-btn active" onclick="switchTab('advisor')">📊 SDLC Advisor</button>
+            <button class="nav-btn" onclick="switchTab('diagram')">📐 UML Diagrams</button>
+            <button class="nav-btn" onclick="switchTab('projects')">📁 Projects</button>
+        </nav>
+
+        <div class="content">
+            <!-- SDLC Advisor Section -->
+            <div id="advisor" class="section active">
+                <h2>SDLC Model Advisor</h2>
+                <p style="color: #666; margin: 10px 0 20px 0;">Get intelligent recommendations for the best SDLC model based on your project parameters.</p>
+
+                <form id="advisorForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="title">Project Title *</label>
+                            <input type="text" id="title" name="title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input type="text" id="description" name="description">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teamSize">Team Size *</label>
+                            <select id="teamSize" name="teamSize" required>
+                                <option value="">-- Select --</option>
+                                <option value="3">1-5 (Small)</option>
+                                <option value="10">6-15 (Medium)</option>
+                                <option value="20">16+ (Large)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="riskLevel">Risk Level *</label>
+                            <select id="riskLevel" name="riskLevel" required>
+                                <option value="">-- Select --</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="projectType">Project Type *</label>
+                            <select id="projectType" name="projectType" required>
+                                <option value="">-- Select --</option>
+                                <option value="Web">Web Application</option>
+                                <option value="Mobile">Mobile App</option>
+                                <option value="Desktop">Desktop Application</option>
+                                <option value="R&D">R&D Project</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="deliveryTime">Delivery Timeline *</label>
+                            <select id="deliveryTime" name="deliveryTime" required>
+                                <option value="">-- Select --</option>
+                                <option value="Short">Short (< 3 months)</option>
+                                <option value="Medium">Medium (3-6 months)</option>
+                                <option value="Long">Long (> 6 months)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="complexity">Complexity *</label>
+                            <select id="complexity" name="complexity" required>
+                                <option value="">-- Select --</option>
+                                <option value="Simple">Simple</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Complex">Complex</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="budget">Budget</label>
+                            <select id="budget" name="budget">
+                                <option value="Medium" selected>Medium</option>
+                                <option value="Low">Low</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn">Get Recommendation</button>
+                </form>
+
+                <div id="advisorResult"></div>
+            </div>
+
+            <!-- UML Diagram Generator Section -->
+            <div id="diagram" class="section">
+                <h2>UML Diagram Generator</h2>
+                <p style="color: #666; margin: 10px 0 20px 0;">Create professional UML diagrams automatically from structured input.</p>
+
+                <form id="diagramForm">
+                    <div class="form-group">
+                        <label for="projectSelect">Select Project (Optional)</label>
+                        <select id="projectSelect">
+                            <option value="">-- Create New --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Diagram Type *</label>
+                        <div class="diagram-type-select">
+                            <button type="button" class="diagram-type-btn" onclick="selectDiagramType('usecase')">Use-Case Diagram</button>
+                            <button type="button" class="diagram-type-btn" onclick="selectDiagramType('class')">Class Diagram</button>
+                            <button type="button" class="diagram-type-btn" onclick="selectDiagramType('sequence')">Sequence Diagram</button>
+                            <button type="button" class="diagram-type-btn" onclick="selectDiagramType('activity')">Activity Diagram</button>
+                        </div>
+                        <input type="hidden" id="diagramType" name="diagramType" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="diagramTitle">Diagram Title *</label>
+                        <input type="text" id="diagramTitle" name="diagramTitle" required>
+                    </div>
+
+                    <div id="diagramInputSection"></div>
+
+                    <button type="submit" class="btn">Generate Diagram</button>
+                </form>
+
+                <div id="diagramResult"></div>
+            </div>
+
+            <!-- Projects Section -->
+            <div id="projects" class="section">
+                <h2>My Projects</h2>
+                <button class="btn" onclick="loadProjects()">Refresh Projects</button>
+                <div id="projectsList" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 SmartSDLC - Intelligent Software Development Tool | VNRVJIET</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+
+        // Utility Functions
+        function switchTab(tabName) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'projects') {
+                loadProjects();
+            }
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+            const alertHTML = `<div class="alert ${alertClass}">${message}</div>`;
+            return alertHTML;
+        }
+
+        // SDLC Advisor Functions
+        document.getElementById('advisorForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                team_size: parseInt(document.getElementById('teamSize').value),
+                risk_level: document.getElementById('riskLevel').value,
+                project_type: document.getElementById('projectType').value,
+                delivery_time: document.getElementById('deliveryTime').value,
+                complexity: document.getElementById('complexity').value,
+                budget: document.getElementById('budget').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/advisor/recommend`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    const result = data.recommendation;
+                    const resultHTML = `
+                        ${showAlert(`✓ Project "${formData.title}" saved successfully!`)}
+                        <div class="recommendation-box">
+                            <h3>Recommended SDLC Model: ${result.model}</h3>
+                            <p><strong>Description:</strong> ${result.description}</p>
+                            <p><strong>Reason:</strong> ${result.reason}</p>
+                            <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                                Project ID: ${data.project_id}
+                            </p>
+                        </div>
+                    `;
+                    document.getElementById('advisorResult').innerHTML = resultHTML;
+                } else {
+                    document.getElementById('advisorResult').innerHTML = showAlert(data.error || 'Error getting recommendation', 'error');
+                }
+            } catch (error) {
+                document.getElementById('advisorResult').innerHTML = showAlert(`Error: ${error.message}`, 'error');
+            }
+        });
+
+        // UML Diagram Functions
+        function selectDiagramType(type) {
+            document.getElementById('diagramType').value = type;
+            document.querySelectorAll('.diagram-type-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            generateDiagramInput(type);
+        }
+
+        function generateDiagramInput(type) {
+            let inputHTML = '';
+
+            if (type === 'usecase') {
+                inputHTML = `
+                    <div class="form-group">
+                        <label for="actors">Actors (comma-separated)</label>
+                        <textarea id="actors" placeholder="e.g. Customer, Admin, System"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="usecases">Use Cases (JSON format)</label>
+                        <textarea id="usecases" placeholder='[{"name": "Register", "actors": ["Customer"]}, {"name": "Login", "actors": ["Customer"]}]' style="height: 150px;"></textarea>
+                    </div>
+                `;
+            } else if (type === 'class') {
+                inputHTML = `
+                    <div class="form-group">
+                        <label for="classes">Classes (JSON format)</label>
+                        <textarea id="classes" placeholder='[{"name": "Student", "attributes": [{"name": "name", "type": "String"}, {"name": "roll", "type": "int"}], "methods": [{"name": "register", "parameters": [], "return_type": "void"}]}]' style="height: 200px;"></textarea>
+                    </div>
+                `;
+            } else if (type === 'sequence') {
+                inputHTML = `
+                    <div class="form-group">
+                        <label for="actors">Participants (comma-separated)</label>
+                        <textarea id="actors" placeholder="e.g. User, Application, Database"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="messages">Messages (JSON format)</label>
+                        <textarea id="messages" placeholder='[{"from": "User", "to": "Application", "message": "Submit Form", "type": "->"}]' style="height: 150px;"></textarea>
+                    </div>
+                `;
+            } else if (type === 'activity') {
+                inputHTML = `
+                    <div class="form-group">
+                        <label for="activities">Activities (comma-separated)</label>
+                        <textarea id="activities" placeholder="e.g. Login, Verify Credentials, Grant Access"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="transitions">Transitions (JSON format)</label>
+                        <textarea id="transitions" placeholder='[{"from": 0, "to": 1, "label": ""}, {"from": 1, "to": 2, "label": "Success"}]' style="height: 150px;"></textarea>
+                    </div>
+                `;
+            }
+
+            document.getElementById('diagramInputSection').innerHTML = inputHTML;
+        }
+
+        document.getElementById('diagramForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const diagramType = document.getElementById('diagramType').value;
+            
+            if (!diagramType) {
+                document.getElementById('diagramResult').innerHTML = showAlert('Please select a diagram type', 'error');
+                return;
+            }
+
+            let formData = {
+                diagram_type: diagramType,
+                title: document.getElementById('diagramTitle').value,
+                project_id: document.getElementById('projectSelect').value || null
+            };
+
+            try {
+                if (diagramType === 'usecase') {
+                    formData.actors = document.getElementById('actors').value.split(',').map(a => a.trim());
+                    formData.use_cases = JSON.parse(document.getElementById('usecases').value);
+                } else if (diagramType === 'class') {
+                    formData.classes = JSON.parse(document.getElementById('classes').value);
+                } else if (diagramType === 'sequence') {
+                    formData.actors = document.getElementById('actors').value.split(',').map(a => a.trim());
+                    formData.messages = JSON.parse(document.getElementById('messages').value);
+                } else if (diagramType === 'activity') {
+                    formData.activities = document.getElementById('activities').value.split(',').map(a => a.trim());
+                    formData.transitions = JSON.parse(document.getElementById('transitions').value);
+                }
+
+                const response = await fetch(`${API_BASE_URL}/diagram/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    let resultHTML = showAlert(`✓ ${diagramType.toUpperCase()} diagram generated successfully!`);
+                    resultHTML += `
+                        <div class="diagram-container">
+                            <h3>${data.title}</h3>
+                            <pre style="background: #f8f9fa; padding: 15px; border-radius: 5px; overflow-x: auto;"><code>${escapeHtml(data.mermaid_code)}</code></pre>
+                            <p style="margin-top: 10px; font-size: 0.9em; color: #666;">Mermaid Code (use this to render on mermaid.live)</p>
+                        </div>
+                    `;
+                    document.getElementById('diagramResult').innerHTML = resultHTML;
+                } else {
+                    document.getElementById('diagramResult').innerHTML = showAlert(data.error || 'Error generating diagram', 'error');
+                }
+            } catch (error) {
+                document.getElementById('diagramResult').innerHTML = showAlert(`Error: ${error.message}`, 'error');
+            }
+        });
+
+        // Projects Functions
+        async function loadProjects() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/advisor/projects`);
+                const data = await response.json();
+
+                if (data.success) {
+                    let html = '';
+                    if (data.projects.length === 0) {
+                        html = '<p style="color: #666; text-align: center; padding: 40px;">No projects yet. Create one using the SDLC Advisor!</p>';
+                    } else {
+                        data.projects.forEach(project => {
+                            html += `
+                                <div class="project-item">
+                                    <div class="project-info">
+                                        <h4>${project.title}</h4>
+                                        <p>Team: ${project.team_size} | Risk: ${project.risk_level} | Timeline: ${project.delivery_time}</p>
+                                        <p style="font-size: 0.85em; margin-top: 5px;">Created: ${new Date(project.created_at).toLocaleDateString()}</p>
+                                    </div>
+                                    <div class="project-model">${project.recommended_model || 'N/A'}</div>
+                                    <button class="btn btn-small" onclick="viewProject(${project.id})">View</button>
+                                </div>
+                            `;
+                        });
+
+                        // Populate project select in diagram section
+                        let selectHTML = '<option value="">-- Create New --</option>';
+                        data.projects.forEach(project => {
+                            selectHTML += `<option value="${project.id}">${project.title}</option>`;
+                        });
+                        document.getElementById('projectSelect').innerHTML = selectHTML;
+                    }
+
+                    document.getElementById('projectsList').innerHTML = html;
+                }
+            } catch (error) {
+                document.getElementById('projectsList').innerHTML = showAlert(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        function viewProject(projectId) {
+            alert('Project Details view coming soon! Project ID: ' + projectId);
+            // This can be expanded to show detailed project view
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Initialize
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>
